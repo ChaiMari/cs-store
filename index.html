@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FBF7EA">
+<meta name="theme-color" content="#F8F4EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>CS Store</title>
 <style>
-:root{--bg:#FBF7EA;--ink:#2B1A14;--pri:#C8452D;--acc:#CBE5DC;--mut:#8A7B6E;--line:#E6DCC6;--card:#FFFFFF}
+:root{--bg:#F8F4EA;--ink:#3D2F28;--pri:#C0634B;--acc:#DDE8E0;--mut:#857769;--line:#E8DFCC;--card:#FFFFFF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;min-height:100dvh}
@@ -64,10 +64,24 @@ button{cursor:pointer}
 .btn.off{background:#E6DCC6;color:#A99B8C}
 .btn.wide{width:100%;margin-top:auto}
 .msg{color:#B3261E;font-size:13.5px;min-height:20px;margin:8px 2px;font-weight:600}
-.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:0;border-radius:18px;height:62px;width:100%;font-weight:800;font-size:15px;background:var(--pri);color:#fff;margin-top:auto}
-.hold .hf{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.22);border-bottom:5px solid #fff;pointer-events:none}
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;height:70px;width:100%;border-radius:35px;border:2px solid var(--pri);background:var(--card);color:var(--ink);display:flex;align-items:center;gap:14px;padding:0 22px 0 12px;margin-top:auto;text-align:left;transition:transform .15s}
+.hold .hf{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--pri);opacity:.2;pointer-events:none}
+.hold.on{transform:scale(.97)}
 .hold.on .hf{animation:hf 1.2s linear forwards}
-.hold .hl{position:relative;pointer-events:none}
+.hold .hr{position:relative;width:46px;height:46px;flex:none;pointer-events:none}
+.hold .hr svg{width:46px;height:46px;transform:rotate(-90deg)}
+.hold .hr .tk{fill:none;stroke:var(--line);stroke-width:4}
+.hold .hr .pg{fill:none;stroke:var(--pri);stroke-width:4;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4}
+.hold.on .hr .pg{animation:rg 1.2s linear forwards}
+.hold .hr i{position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--pri);animation:pulse 1.6s ease-in-out infinite}
+.hold.on .hr i{animation:none;transform:scale(1.15)}
+.hold .hl{position:relative;display:flex;flex-direction:column;line-height:1.2;pointer-events:none}
+.hold .hl b{font-size:16px;font-weight:800}
+.hold .hl small{font-size:12.5px;color:var(--mut);margin-top:2px}
+.hold.sh{animation:sh .35s}
+@keyframes rg{to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{transform:scale(.8);opacity:.6}50%{transform:scale(1);opacity:1}}
+@keyframes sh{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .nsug{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .eye{margin:8px 0;padding:14px 16px;background:var(--acc);border-radius:16px}
 .coin{margin:34px auto 0;width:92px;height:92px;border-radius:46px;background:var(--acc);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:var(--ink);animation:drop .9s .1s both cubic-bezier(.3,.7,.3,1)}
@@ -75,7 +89,7 @@ button{cursor:pointer}
 .ring{width:54px;height:54px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--pri);animation:spin .8s linear infinite;margin:120px auto 0}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px;animation:print .35s both}
 .card .b{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;height:44px;font-size:13px;font-weight:800;color:var(--ink);flex:1}
-.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:700;z-index:9;max-width:90%;text-align:center;animation:scr .3s both}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(30px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:700;z-index:9;max-width:88%;text-align:center;animation:print .25s both}
 .seg{display:flex;background:#EFE7D2;border-radius:14px;padding:4px}
 .seg button{flex:1;border:0;border-radius:11px;height:40px;font-size:13px;font-weight:700;background:transparent;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -134,7 +148,7 @@ function call(fn) {
 }
 function loadBoot() {
   return call('boot').then(function (r) {
-    if (r && r.ok) { B = r; LS.s('boot', r); applyTheme(); if (S.screen === 'home') draw(); if (S.screen === 'punch') sugDraw(); }
+    if (r && r.ok) { B = r; LS.s('boot', r);  if (S.screen === 'punch') sugDraw(); }
     return r;
   });
 }
@@ -174,7 +188,7 @@ function draw() {
     '<div style="margin-top:auto;padding-top:28px"><button class="big paper" data-go="punch"><span><b>I took something</b><small>Punch it in, takes 10 seconds</small></span><span class="ar">→</span></button><button class="big mint" data-go="pay"><span><b>Pay my tab</b><small>Use your pay code or your name</small></span><span class="ar">→</span></button><div style="text-align:center;margin-top:16px"><a href="#" data-go="chat" style="font-size:14px;opacity:.75">Questions? Ask the store →</a></div></div></div>';
   else if (sc === 'punch') h = '<div class="scr">' + top('PUNCH IN', 'home') +
     '<input class="inp" id="q" placeholder="Type what you took…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Item" value="' + esc(S.q) + '">' +
-    '<div id="cats" style="margin:12px 0 0"></div><div class="lab" id="sl" style="margin:10px 2px 6px"></div><div id="lst" style="flex:1;min-height:84px;overflow-y:auto;-webkit-overflow-scrolling:touch"><div class="chips" id="sugs"></div><div id="nl"></div></div>' +
+    '<div id="cats" style="margin:12px 0 0"></div><div class="lab" id="sl" style="margin:10px 2px 6px"></div><div id="lst" style="flex:1;min-height:84px;overflow-y:auto;padding-top:3px;-webkit-overflow-scrolling:touch"><div class="chips" id="sugs"></div><div id="nl"></div></div>' +
     '<div style="display:flex;flex-direction:column;margin-top:10px"><div class="rcpt" id="rc" style="flex:none;min-height:0;max-height:25dvh;max-height:25vh"></div></div><div class="foot" style="margin-top:10px"><div style="flex:1"><div class="lab">Total</div><div class="serif tot" id="tt"></div></div><button class="btn" id="go" data-go="method">Continue →</button></div></div>';
   else if (sc === 'method') h = '<div class="scr">' + top('HOW WILL YOU PAY?', S.mode === 'pay' ? 'owed' : 'punch') + '<div class="serif" style="text-align:center;font-size:clamp(48px,16vw,64px);line-height:1;margin:14px 0 26px">' + money(total()) + '</div>' +
     '<button class="big paper f1" data-m="Cash"><span><b>Cash</b><small>Into the cash jar</small></span></button><button class="big f2" data-m="Digital" style="background:var(--card);border:1.5px solid var(--line);color:var(--ink)"><span><b>Digital</b><small>GCash, GoTyme, MariBank, LandBank</small></span></button>' +
@@ -193,7 +207,7 @@ function draw() {
   $('#app').className = sc === 'chat' ? 'chat' : (sc === 'punch' ? 'punch' : ''); $('#app').innerHTML = h; bind();
   if (sc === 'chat') chatInit();
 }
-function holdBtn(label) { return '<button class="hold" id="hold" aria-label="Press and hold to confirm: ' + esc(label) + '"><span class="hf"></span><span class="hl">HOLD · ' + esc(label) + '</span></button><div style="text-align:center;font-size:11.5px;opacity:.5;margin-top:8px">Press and hold until the line is full</div>'; }
+function holdBtn(label) { return '<button class="hold" id="hold" aria-label="Press and hold to confirm: ' + esc(label) + '"><span class="hf"></span><span class="hr"><svg viewBox="0 0 46 46"><circle class="tk" cx="23" cy="23" r="19"/><circle class="pg" cx="23" cy="23" r="19"/></svg><i></i></span><span class="hl"><b id="hb">Press and hold</b><small>' + esc(label) + '</small></span></button><div style="text-align:center;font-size:12px;color:var(--mut);margin-top:10px">Let go early to cancel. Nothing is saved until the ring is full.</div>'; }
 function whoHTML(withPin) {
   return '<div class="lab" style="margin-bottom:8px">Your name or nickname</div><input class="inp" id="nm" placeholder="Start typing…" autocomplete="off" value="' + esc(S.nm) + '"><div class="nsug" id="ns"></div>' +
     (withPin ? '<div class="lab" style="margin:8px 0">Department</div><input class="inp" id="dept" list="dl" placeholder="e.g. CS Team" autocomplete="off" value="' + esc(S.dept) + '"><datalist id="dl">' + ((B && B.depts) || []).map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist>' : '') +
@@ -237,7 +251,7 @@ function sugDraw() {
 }
 function rcDraw() {
   var rc = $('#rc'), L = trayList(); if (!rc) return;
-  rc.innerHTML = '<div class="lab" style="display:flex"><span style="flex:1">Your receipt</span><span>' + L.reduce(function (a, l) { return a + l.q; }, 0) + ' items</span></div><div style="border-top:1px dashed var(--line);margin:8px 0 4px"></div>' +
+  rc.innerHTML = '<div class="lab" style="display:flex"><span style="flex:1">Your receipt</span><span>' + L.reduce(function (a, l) { return a + l.q; }, 0) + (L.reduce(function (a, l) { return a + l.q; }, 0) === 1 ? ' item' : ' items') + '</span></div><div style="border-top:1px dashed var(--line);margin:8px 0 4px"></div>' +
     (L.length ? L.map(function (l) { return '<div class="rl ln">' + thumb(PM[l.n] || { n: l.n }) + '<button data-q="-1" data-n="' + esc(l.n) + '" aria-label="Less">−</button><span style="width:18px;text-align:center;font-weight:700">' + l.q + '</span><button data-q="1" data-n="' + esc(l.n) + '" aria-label="More">+</button><span class="nm">' + esc(l.n) + '</span><b>' + money(l.sub) + '</b></div>'; }).join('') : '<div style="color:var(--mut);text-align:center;padding:24px 0;font-size:12.5px">Nothing yet. Tap an item above.</div>');
   $('#tt').textContent = money(total()); var g = $('#go'); if (g) g.className = 'btn' + (L.length ? '' : ' off');
 }
@@ -389,8 +403,9 @@ function bind() {
 }
 var HT = 0;
 function holdBind(b) {
-  var start = function () { if (b.classList.contains('on')) return; b.classList.add('on'); HT = setTimeout(function () { b.classList.remove('on'); confirmNow(); }, 1200); };
-  var stop = function () { clearTimeout(HT); b.classList.remove('on'); };
+  var t0 = 0, hb = b.querySelector('#hb');
+  var start = function () { if (b.classList.contains('on')) return; t0 = Date.now(); b.classList.add('on'); if (hb) hb.textContent = 'Keep holding…'; try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* no */ } HT = setTimeout(function () { b.classList.remove('on'); try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch (e) { /* no */ } if (hb) hb.textContent = 'Done'; confirmNow(); }, 1200); };
+  var stop = function () { if (!b.classList.contains('on')) return; clearTimeout(HT); b.classList.remove('on'); if (hb) hb.textContent = 'Press and hold'; if (Date.now() - t0 > 150) { b.classList.remove('sh'); void b.offsetWidth; b.classList.add('sh'); toast('Hold until the ring is full'); } };
   b.addEventListener('pointerdown', function (e) { e.preventDefault(); start(); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { b.addEventListener(t, stop); });
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } }); b.addEventListener('keyup', stop); b.addEventListener('blur', stop);
@@ -416,7 +431,7 @@ document.addEventListener('click', function (e) {
   else if (d.act === 'allitems') { S.cat = 'Everything'; var u = items(); S.cat = 'All'; var el = $('#sugs'); $('#sl').textContent = 'All items'; el.innerHTML = matches().slice(0, 80).map(function (p) { var low = (p.s !== null && p.s <= 0) || p.o; return '<button class="chip" data-add="' + esc(p.n) + '"><span style="font-weight:600">' + esc(p.n) + '</span><span class="pr">' + money(p.p) + '</span>' + (low ? '<small>maybe out</small>' : '') + '</button>'; }).join(''); }
   else if (d.act === 'undo') { e.preventDefault(); var tk = S.res && S.res.undo; if (!tk) return; call('walkUndo', tk).then(function (r) { toast(r && r.ok ? 'Cancelled.' : ((r && r.msg) || 'Could not cancel.')); if (r && r.ok) { USE = LS.g('use') || {}; go('home'); } }); }
 });
-applyTheme(); draw(); loadBoot();
+draw(); loadBoot();
 })();
 </script>
 </body>
