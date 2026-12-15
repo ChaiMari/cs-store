@@ -204,7 +204,8 @@ function copy(t, k) {
 }
 
 /* ---------- items ---------- */
-function isOut(p) { return (p.s !== null && p.s <= 0) || !!p.o; }
+function isOut(p) { return (p.s !== null && p.s <= 0) || !!p.o || stale(p); }
+function stale(p) { var d = B && Number(B.days); return !!(d > 0 && (!p.r || Date.now() - p.r > d * 864e5)); }
 function thumb(p) { var ini = esc(String(p.n || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase()); return '<span class="th">' + (p.i ? '<img src="' + esc(p.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + (p.i ? '' : ini) + '</span>'; }
 function logoHTML() { return '<span class="th" style="width:46px;height:46px;border-radius:23px;background:#fff;border:1.5px solid var(--line)"><img src="' + LOGO + '" alt="CS Store"></span>'; }
 function applyTheme() { var t = B && B.theme; if (!t) return; var r = document.documentElement.style; function ok(c) { return /^#[0-9a-fA-F]{6}$/.test(String(c || '')); } if (ok(t.primary)) r.setProperty('--pri', t.primary); if (ok(t.accent)) r.setProperty('--acc', t.accent); if (ok(t.bg)) { r.setProperty('--bg', t.bg); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t.bg; } if (ok(t.ink)) r.setProperty('--ink', t.ink); }
@@ -294,9 +295,9 @@ function sugDraw() {
   var q = S.q.trim(), L = matches(), U = !q && S.cat === 'All' ? usuals() : [];
   var ct = $('#cats'); if (ct) ct.innerHTML = q ? '' : '<div class="chips">' + ['All'].concat(cats()).map(function (c) { return '<button class="chip cat ' + (c === S.cat ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
   var hid = items().filter(isOut).length; $('#sl').textContent = q ? (L.length ? 'Matches' : 'No match') : (U.length ? 'Your usuals' : S.cat === 'All' ? 'All items' : S.cat);
-  var show = U.length ? U : L.slice(0, 40), mk = function (p) { var low = (p.s !== null && p.s <= 0) || p.o; return '<button class="chip" data-add="' + esc(p.n) + '">' + thumb(p) + '<span style="font-weight:700">' + esc(p.n) + '</span><span class="pr">' + money(p.p) + '</span>' + (low ? '<small>maybe out</small>' : '') + '</button>'; };
+  var show = U.length ? U : L.slice(0, 40), mk = function (p) { var low = isOut(p); return '<button class="chip" data-add="' + esc(p.n) + '">' + thumb(p) + '<span style="font-weight:700">' + esc(p.n) + '</span><span class="pr">' + money(p.p) + '</span>' + (low ? '<small>maybe out</small>' : '') + '</button>'; };
   el.innerHTML = show.map(mk).join('') + (U.length ? '<button class="chip cat" data-act="allitems">More…</button>' : '');
-  var nl = $('#nl'); if (nl) nl.innerHTML = q.length >= 2 && !L.length ? '<button class="chip" data-act="notlisted" style="margin-top:10px;border:2px dashed var(--pri);color:var(--pri);font-weight:700;padding:10px 14px">Not in the list? Tell us what you took →</button>' : (!q && hid ? '<div style="color:var(--mut);font-size:12px;margin-top:10px">Items we think are out are hidden. Took one anyway? Type its name.</div>' : '');
+  var nl = $('#nl'); if (nl) nl.innerHTML = q.length >= 2 && !L.length ? '<button class="chip" data-act="notlisted" style="margin-top:10px;border:2px dashed var(--pri);color:var(--pri);font-weight:700;padding:10px 14px">Not in the list? Tell us what you took →</button>' : (!q && hid ? '<div style="color:var(--mut);font-size:12px;margin-top:10px">Showing items stocked lately. Took something else? Type its name.</div>' : '');
 }
 function rcDraw() {
   var rc = $('#rc'), L = trayList(); if (!rc) return;
@@ -391,14 +392,14 @@ function chatInit() {
 function chatDraw() { var el = $('#cl'); if (!el) return; el.innerHTML = S.chat.map(function (m) { return '<div class="bb ' + (m.r === 'u' ? 'u' : 'b') + '">' + m.h + '</div>'; }).join(''); el.scrollTop = el.scrollHeight; }
 function findItems(q) {
   var tk = q.toLowerCase().replace(STOP, ' ').replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 2; }); if (!tk.length) return { items: [], cat: '' };
-  var C = cats(), cat = ''; C.forEach(function (c) { var cl = c.toLowerCase(); tk.forEach(function (w) { if (cl === w || cl === w + 's' || cl + 's' === w || (w.length >= 4 && cl.indexOf(w) === 0)) cat = c; }); });
+  var C = (function () { var m = {}; items().forEach(function (p) { m[p.c] = 1; }); return Object.keys(m); })(), cat = ''; C.forEach(function (c) { var cl = c.toLowerCase(); tk.forEach(function (w) { if (cl === w || cl === w + 's' || cl + 's' === w || (w.length >= 4 && cl.indexOf(w) === 0)) cat = c; }); });
   var L = items().filter(function (p) { var n = p.n.toLowerCase(); return tk.every(function (w) { return n.split(/[\s\-\/]+/).some(function (x) { return x.indexOf(w) === 0; }) || n.indexOf(w) > -1; }); });
   if (!L.length && !cat) L = items().filter(function (p) { var n = p.n.toLowerCase(); return tk.some(function (w) { return w.length >= 3 && n.indexOf(w) > -1; }); });
-  if (!L.length && cat) L = items().filter(function (p) { return p.c === cat; });
+  if (!L.length && cat) { var Lc = items().filter(function (p) { return p.c === cat; }), Av = Lc.filter(function (p) { return !isOut(p); }); L = Av.length ? Av : Lc; }
   return { items: L, cat: cat };
 }
 function itemRows(L) {
-  return L.slice(0, 6).map(function (p) { var low = (p.s !== null && p.s <= 0) || p.o; return '<div class="it">' + thumb(p) + '<div style="flex:1;min-width:0"><b>' + esc(p.n) + '</b><br><span style="opacity:.7;font-size:12.5px">' + money(p.p) + (low ? ' · the app thinks it is out' : '') + '</span></div><button class="cc" data-cadd="' + esc(p.n) + '">+ Add</button></div>'; }).join('') + (L.length > 6 ? '<div style="opacity:.6;font-size:12.5px;margin-top:6px">…and ' + (L.length - 6) + ' more. Type a bit more of the name.</div>' : '');
+  return L.slice(0, 6).map(function (p) { var low = isOut(p); return '<div class="it">' + thumb(p) + '<div style="flex:1;min-width:0"><b>' + esc(p.n) + '</b><br><span style="opacity:.7;font-size:12.5px">' + money(p.p) + (low ? ' · the app thinks it is out' : '') + '</span></div><button class="cc" data-cadd="' + esc(p.n) + '">+ Add</button></div>'; }).join('') + (L.length > 6 ? '<div style="opacity:.6;font-size:12.5px;margin-top:6px">…and ' + (L.length - 6) + ' more. Type a bit more of the name.</div>' : '');
 }
 function nextPaydays() {
   var days = (B && B.paydays) || [10, 25], now = new Date(), out = [];
@@ -477,7 +478,7 @@ document.addEventListener('click', function (e) {
   else if (d.act === 'retry') confirmNow();
   else if (d.act === 'ics') ics();
   else if (d.act === 'notlisted') notListed();
-  else if (d.act === 'allitems') { S.cat = 'Everything'; var u = items(); S.cat = 'All'; var el = $('#sugs'); $('#sl').textContent = 'All items'; el.innerHTML = matches().slice(0, 80).map(function (p) { var low = (p.s !== null && p.s <= 0) || p.o; return '<button class="chip" data-add="' + esc(p.n) + '"><span style="font-weight:600">' + esc(p.n) + '</span><span class="pr">' + money(p.p) + '</span>' + (low ? '<small>maybe out</small>' : '') + '</button>'; }).join(''); }
+  else if (d.act === 'allitems') { S.cat = 'Everything'; var u = items(); S.cat = 'All'; var el = $('#sugs'); $('#sl').textContent = 'All items'; el.innerHTML = matches().slice(0, 80).map(function (p) { var low = isOut(p); return '<button class="chip" data-add="' + esc(p.n) + '"><span style="font-weight:600">' + esc(p.n) + '</span><span class="pr">' + money(p.p) + '</span>' + (low ? '<small>maybe out</small>' : '') + '</button>'; }).join(''); }
   else if (d.act === 'undo') { e.preventDefault(); var tk = S.res && S.res.undo; if (!tk) return; call('walkUndo', tk).then(function (r) { toast(r && r.ok ? 'Cancelled.' : ((r && r.msg) || 'Could not cancel.')); if (r && r.ok) { USE = LS.g('use') || {}; go('home'); } }); }
 });
 draw(); loadBoot();
