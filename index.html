@@ -128,7 +128,7 @@ button{cursor:pointer}
 .card{background:var(--card);box-shadow:0 8px 26px rgba(43,37,34,.12);border-radius:22px;padding:16px 18px;margin-top:16px;animation:up .35s both}
 .card .b{border:0;background:var(--acc);color:var(--pri);border-radius:14px;height:46px;font-size:13px;font-weight:800;flex:1;transition:transform .12s}
 .card .b:active{transform:scale(.95)}
-.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(30px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;font-size:13.5px;font-weight:700;z-index:9;max-width:88%;text-align:center;animation:up .25s both;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.toast{pointer-events:none;position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(30px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;font-size:13.5px;font-weight:700;z-index:9;max-width:88%;text-align:center;animation:up .25s both;box-shadow:0 10px 26px rgba(0,0,0,.25)}
 .seg{display:flex;background:#EFE9DF;border-radius:18px;padding:4px}
 .seg button{flex:1;border:0;border-radius:14px;height:42px;font-size:13.5px;font-weight:700;background:transparent;color:var(--mut);transition:background .2s}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(43,37,34,.12)}
@@ -196,7 +196,7 @@ function loadBoot() {
     return r;
   });
 }
-var toastT; function toast(t) { var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(function () { e.remove(); }, 2400); }
+var toastT; function toast(t) { var o = document.querySelectorAll('.toast'); for (var k = 0; k < o.length; k++) o[k].remove(); var e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(function () { e.remove(); }, 2200); }
 function copy(t, k) {
   var done = function () { S.copied = k; toast('Copied'); var b = document.querySelector('[data-copy="' + k + '"]'); if (b) b.textContent = 'Copied ✓'; };
   var old = function () { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); var g = false; try { g = document.execCommand('copy'); } catch (e) { /* no */ } ta.remove(); if (g) done(); else toast('Press and hold the number to copy it'); };
